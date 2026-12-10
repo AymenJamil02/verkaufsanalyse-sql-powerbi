@@ -1,4 +1,3 @@
-"""Überführt die bereinigten Daten in das normalisierte SQLite-Datenmodell (sql/schema.sql)."""
 from __future__ import annotations
 
 import sqlite3
@@ -15,10 +14,7 @@ def _haeufigster(werte: pd.Series):
 
 
 def tabellen_bilden(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
-    """Teilt die flache Tabelle in Kunden, Produkte, Bestellungen und Positionen auf."""
-    # Ein Kunde kann in seltenen Fällen mehreren Ländern zugeordnet sein: häufigstes Land nehmen
     kunden = df.groupby("kunden_id")["land"].agg(_haeufigster).reset_index()
-    # Dieselbe Artikelnummer hat teils leicht unterschiedliche Beschreibungen: häufigste nehmen
     produkte = df.groupby("artikel_nr")["beschreibung"].agg(_haeufigster).reset_index()
     bestellungen = (df.groupby("rechnung_nr")
                       .agg(kunden_id=("kunden_id", "first"), datum=("datum", "min"))
@@ -29,7 +25,6 @@ def tabellen_bilden(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 
 def laden(df: pd.DataFrame, db_pfad) -> dict[str, int]:
-    """Legt die Datenbank neu an, füllt sie und gibt die Zeilenzahl je Tabelle zurück."""
     tabellen = tabellen_bilden(df)
     with sqlite3.connect(db_pfad) as con:
         con.execute("PRAGMA foreign_keys = ON")
