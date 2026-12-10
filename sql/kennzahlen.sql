@@ -1,9 +1,4 @@
--- Kennzahlen für die Verkaufsanalyse.
--- Jede Abfrage beginnt mit "-- name: <dateiname>"; src/kennzahlen.py führt sie aus
--- und speichert das Ergebnis als results/<dateiname>.csv (Datenquelle für Power BI).
-
 -- name: umsatz_pro_monat
--- Umsatz, Bestellungen und aktive Kunden je Monat
 SELECT strftime('%Y-%m', b.datum)                 AS monat,
        ROUND(SUM(p.menge * p.stueckpreis), 2)     AS umsatz,
        COUNT(DISTINCT b.rechnung_nr)              AS bestellungen,
@@ -14,7 +9,6 @@ GROUP BY monat
 ORDER BY monat;
 
 -- name: umsatz_pro_land
--- Umsatz und Kundenzahl je Land, absteigend nach Umsatz
 SELECT k.land,
        ROUND(SUM(p.menge * p.stueckpreis), 2)     AS umsatz,
        COUNT(DISTINCT k.kunden_id)                AS kunden,
@@ -26,7 +20,6 @@ GROUP BY k.land
 ORDER BY umsatz DESC;
 
 -- name: top10_produkte
--- Die 10 umsatzstärksten Produkte
 SELECT pr.artikel_nr,
        pr.beschreibung,
        SUM(p.menge)                               AS verkaufte_menge,
@@ -38,7 +31,6 @@ ORDER BY umsatz DESC
 LIMIT 10;
 
 -- name: kunden_kennzahlen
--- Je Kunde: Anzahl Bestellungen, Umsatz, erster und letzter Kauf
 SELECT b.kunden_id,
        k.land,
        COUNT(DISTINCT b.rechnung_nr)              AS bestellungen,
@@ -52,8 +44,6 @@ GROUP BY b.kunden_id, k.land
 ORDER BY umsatz DESC;
 
 -- name: gesamtkennzahlen
--- Gesamtüberblick inklusive Wiederkaufquote (Anteil Kunden mit mehr als einer Bestellung)
--- und Umsatzanteil der Top-10 % Kunden (Unterabfragen + Fensterfunktion)
 WITH je_kunde AS (
     SELECT b.kunden_id,
            COUNT(DISTINCT b.rechnung_nr)          AS bestellungen,
