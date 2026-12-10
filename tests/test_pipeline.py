@@ -1,4 +1,3 @@
-"""Tests mit einem kleinen, von Hand geschriebenen Testdatensatz (keine echten Daten)."""
 import sqlite3
 import sys
 import tempfile
@@ -8,23 +7,22 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.bereinigen import bereinigen  # noqa: E402
-from src.laden import laden  # noqa: E402
-from src.kennzahlen import berechnen, abfragen_lesen  # noqa: E402
+from src.bereinigen import bereinigen
+from src.laden import laden
+from src.kennzahlen import berechnen, abfragen_lesen
 
 
 def testdaten() -> pd.DataFrame:
     zeilen = [
-        # Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID, Country
         ("1001", "85123A", "WHITE HEART", 2, "2010-01-05 10:00", 2.50, 1, "United Kingdom"),
         ("1001", "22423", "CAKE STAND", 1, "2010-01-05 10:00", 12.00, 1, "United Kingdom"),
         ("1002", "85123A", "WHITE HEART", 4, "2010-02-07 11:00", 2.50, 1, "United Kingdom"),
         ("1003", "22423", "CAKE STAND", 3, "2010-02-08 12:00", 12.00, 2, "Germany"),
-        ("1003", "22423", "CAKE STAND", 3, "2010-02-08 12:00", 12.00, 2, "Germany"),   # Duplikat
-        ("C1004", "22423", "CAKE STAND", -1, "2010-02-09 12:00", 12.00, 2, "Germany"),  # Storno
-        ("1005", "POST", "POSTAGE", 1, "2010-02-10 09:00", 18.00, 3, "France"),        # Porto
-        ("1006", "85123A", "WHITE HEART", 5, "2010-02-11 09:00", 2.50, None, "France"),  # ohne Kunde
-        ("1007", "21212", "CASES", 0, "2010-02-12 09:00", 0.55, 3, "France"),          # Menge 0
+        ("1003", "22423", "CAKE STAND", 3, "2010-02-08 12:00", 12.00, 2, "Germany"),
+        ("C1004", "22423", "CAKE STAND", -1, "2010-02-09 12:00", 12.00, 2, "Germany"),
+        ("1005", "POST", "POSTAGE", 1, "2010-02-10 09:00", 18.00, 3, "France"),
+        ("1006", "85123A", "WHITE HEART", 5, "2010-02-11 09:00", 2.50, None, "France"),
+        ("1007", "21212", "CASES", 0, "2010-02-12 09:00", 0.55, 3, "France"),
     ]
     return pd.DataFrame(zeilen, columns=["Invoice", "StockCode", "Description", "Quantity",
                                          "InvoiceDate", "Price", "Customer ID", "Country"])
@@ -56,10 +54,9 @@ class PipelineTest(unittest.TestCase):
 
     def test_kennzahlen(self):
         g = self.erg["gesamtkennzahlen"].iloc[0]
-        # Umsatz: 2*2,5 + 12 + 4*2,5 + 3*12 = 63
         self.assertAlmostEqual(g["umsatz_gesamt"], 63.0)
         self.assertEqual(g["kunden"], 2)
-        self.assertAlmostEqual(g["wiederkaufquote_prozent"], 50.0)  # nur Kunde 1 kauft zweimal
+        self.assertAlmostEqual(g["wiederkaufquote_prozent"], 50.0)
         monate = self.erg["umsatz_pro_monat"].set_index("monat")["umsatz"].to_dict()
         self.assertEqual(monate, {"2010-01": 17.0, "2010-02": 46.0})
         top = self.erg["top10_produkte"]
