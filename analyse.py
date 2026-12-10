@@ -1,8 +1,3 @@
-"""Komplette Pipeline: Download → Bereinigung → SQL-Datenbank → Kennzahlen → Ergebnisse.
-
-Aufruf:  python analyse.py
-Ergebnis: data/verkauf.db, results/*.csv (für Power BI), results/ergebnisse.md, results/umsatz_pro_monat.png
-"""
 import json
 from pathlib import Path
 
@@ -21,7 +16,6 @@ RESULTS = BASIS / "results"
 
 
 def de(zahl, nachkomma=0):
-    """Zahl im deutschen Format, z. B. 1.234.567,89"""
     return f"{zahl:,.{nachkomma}f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -33,7 +27,7 @@ def bericht(protokoll, zeilen, erg) -> str:
     anteil_uk = 100 * land.iloc[0]["umsatz"] / land["umsatz"].sum()
     bester = monat.loc[monat["umsatz"].idxmax()]
     z = [
-        "# Ergebnisse (automatisch erzeugt von analyse.py)",
+        "# Ergebnisse",
         "",
         "## Datenbereinigung",
         f"- Rohdaten: {de(protokoll['zeilen_roh'])} Zeilen, nach Bereinigung {de(protokoll['zeilen_bereinigt'])} "
@@ -59,8 +53,7 @@ def bericht(protokoll, zeilen, erg) -> str:
         "|---|---|---|",
     ]
     z += [f"| {r.artikel_nr} | {r.beschreibung} | {de(r.umsatz, 2)} |" for r in top.head(5).itertuples()]
-    z += ["", "## Erkenntnisse und Empfehlung",
-          "_Hier selbst 3 Erkenntnisse und 1 Empfehlung formulieren, nachdem du das Dashboard angesehen hast._", ""]
+    z.append("")
     return "\n".join(z)
 
 
