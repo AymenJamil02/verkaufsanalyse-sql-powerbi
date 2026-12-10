@@ -1,6 +1,3 @@
--- Normalisiertes Datenmodell (3. Normalform) für den Datensatz "Online Retail II"
--- Eine Zeile im Rohdatensatz = eine Bestellposition. Hier wird sie auf 4 Tabellen aufgeteilt.
-
 DROP TABLE IF EXISTS positionen;
 DROP TABLE IF EXISTS bestellungen;
 DROP TABLE IF EXISTS produkte;
@@ -19,7 +16,7 @@ CREATE TABLE produkte (
 CREATE TABLE bestellungen (
     rechnung_nr  TEXT PRIMARY KEY,
     kunden_id    INTEGER NOT NULL REFERENCES kunden(kunden_id),
-    datum        TEXT NOT NULL            -- ISO-Format: YYYY-MM-DD HH:MM:SS
+    datum        TEXT NOT NULL
 );
 
 CREATE TABLE positionen (
